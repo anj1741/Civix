@@ -66,11 +66,20 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
         </div>
       </header>
 
-      {/* ===== Hero — clean, centered, full-width (no side images) ===== */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0F4C81] via-[#0F4C81] to-[#2C3E50]">
-        {/* Subtle ambient glows */}
-        <div className="absolute -top-32 left-1/2 -translate-x-1/2 h-72 w-[640px] rounded-full bg-[#4F9DDE]/15 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-40 -right-32 h-80 w-80 rounded-full bg-[#4F9DDE]/10 blur-3xl pointer-events-none" />
+      {/* ===== Hero — clean, centered, full-width (Spline 3D background) ===== */}
+      <section className="relative overflow-hidden bg-[#0F4C81]">
+        {/* Spline 3D background — full-bleed iframe */}
+        <iframe
+          src="https://my.spline.design/r4xbot-aac3WEw7XcWYhANYH68R3PDH/"
+          title="CIVIX hero 3D background"
+          frameBorder={0}
+          width="100%"
+          height="100%"
+          className="absolute inset-0 h-full w-full pointer-events-none"
+          loading="lazy"
+        />
+        {/* Subtle overlay for text readability — keeps the 3D scene visible */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0F4C81]/35 via-transparent to-[#2C3E50]/55 pointer-events-none" />
 
         <div className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-24 lg:py-32 text-center">
           {/* Eyebrow chip */}
