@@ -118,7 +118,16 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-body), system-ui, -apple-system, sans-serif;
   }
+  /* Headings use Alegreya Sans SC for the authoritative small-caps look */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading), system-ui, -apple-system, sans-serif;
+  }
+  /* Explicit utility classes for fine-grained control */
+  .font-heading { font-family: var(--font-heading), system-ui, -apple-system, sans-serif; }
+  .font-body { font-family: var(--font-body), system-ui, -apple-system, sans-serif; }
+  .font-num { font-family: var(--font-geist-mono), ui-monospace, monospace; }
 }
 
 /* ===== CIVIX Brand Palette ===== */
