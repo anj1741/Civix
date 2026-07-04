@@ -2,9 +2,9 @@
 
 import { CivixLogo } from "./logo";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import {
+  LayoutDashboard,
   Camera,
   Users,
   Building2,
@@ -15,7 +15,13 @@ import {
   ChevronRight,
 } from "lucide-react";
 
-export type DashboardView = "issue-clicker" | "scheme-finder" | "job-notifications" | "required-documents" | "emergency-phones";
+export type DashboardView =
+  | "dashboard-home"
+  | "issue-clicker"
+  | "scheme-finder"
+  | "job-notifications"
+  | "required-documents"
+  | "emergency-phones";
 
 interface SidebarProps {
   active: DashboardView;
@@ -26,6 +32,7 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: { id: DashboardView; label: string; icon: typeof Camera; description: string }[] = [
+  { id: "dashboard-home", label: "Dashboard", icon: LayoutDashboard, description: "Overview & recent activity" },
   { id: "issue-clicker", label: "Issue Clicker", icon: Camera, description: "Report a civic issue" },
   { id: "scheme-finder", label: "Scheme Finder", icon: Users, description: "Welfare schemes for you" },
   { id: "job-notifications", label: "Job Notifications", icon: Building2, description: "Public sector openings" },
@@ -35,54 +42,53 @@ const NAV_ITEMS: { id: DashboardView; label: string; icon: typeof Camera; descri
 
 export function Sidebar({ active, onNavigate, user, onLogout, stats }: SidebarProps) {
   const initials = `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase();
+  const totalComplaints = stats.active + stats.resolved;
 
   return (
-    <aside className="hidden lg:flex w-72 shrink-0 flex-col bg-[#0F4C81] text-white">
+    <aside className="hidden lg:flex w-72 shrink-0 flex-col bg-white border-r border-[#E1E7EF] text-[#2C3E50]">
       {/* Logo at top */}
-      <div className="px-5 py-5 border-b border-white/10">
-        <CivixLogo variant="light" />
+      <div className="px-5 py-5 border-b border-[#E1E7EF]">
+        <CivixLogo variant="dark" />
       </div>
 
-      {/* Profile card */}
-      <div className="px-4 py-4 border-b border-white/10">
-        <div className="rounded-xl bg-white/8 ring-1 ring-white/10 p-3.5">
+      {/* Profile section block — thin gray dividers, light background */}
+      <div className="px-4 py-4 border-b border-[#E1E7EF]">
+        <div className="rounded-lg bg-[#F5F7FA] ring-1 ring-[#E1E7EF] p-3.5">
           <div className="flex items-center gap-3">
-            <Avatar className="h-11 w-11 ring-2 ring-[#4F9DDE]/40">
-              <AvatarFallback className="bg-[#4F9DDE] text-white text-sm font-bold">
+            <Avatar className="h-11 w-11 ring-2 ring-[#4F9DDE]/30">
+              <AvatarFallback className="bg-[#0F4C81] text-white text-sm font-bold">
                 {initials}
               </AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <div className="text-sm font-semibold text-white truncate">
+              <div className="text-sm font-semibold text-[#2C3E50] truncate">
                 {user.firstName} {user.lastName}
               </div>
-              <div className="flex items-center gap-1 text-[11px] text-white/60 mt-0.5">
-                <MapPin className="h-3 w-3 shrink-0" />
+              <div className="flex items-center gap-1 text-[11px] text-[#2C3E50]/55 mt-0.5">
+                <MapPin className="h-3 w-3 shrink-0 text-[#4F9DDE]" />
                 <span className="truncate">Sector 14, New Delhi</span>
               </div>
             </div>
           </div>
 
-          {/* Complaint counter */}
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <div className="rounded-lg bg-[#4F9DDE]/15 px-2.5 py-2 ring-1 ring-[#4F9DDE]/25">
-              <div className="text-[10px] uppercase tracking-wider text-[#4F9DDE] font-semibold">Active</div>
-              <div className="text-lg font-bold text-white leading-tight">{stats.active}</div>
-            </div>
-            <div className="rounded-lg bg-[#2E8B57]/15 px-2.5 py-2 ring-1 ring-[#2E8B57]/25">
-              <div className="text-[10px] uppercase tracking-wider text-[#7FD4A3] font-semibold">Resolved</div>
-              <div className="text-lg font-bold text-white leading-tight">{stats.resolved}</div>
-            </div>
+          {/* Single numerical badge: total complaints raised */}
+          <div className="mt-3 flex items-center justify-between rounded-md bg-white ring-1 ring-[#E1E7EF] px-3 py-2">
+            <span className="text-[11px] font-medium text-[#2C3E50]/65 uppercase tracking-wider">
+              Complaints Raised
+            </span>
+            <span className="inline-flex items-center justify-center min-w-[28px] h-6 px-2 rounded-full bg-[#0F4C81] text-white text-xs font-bold">
+              {totalComplaints}
+            </span>
           </div>
         </div>
       </div>
 
       {/* Navigation */}
       <nav className="flex-1 overflow-y-auto civix-scroll px-3 py-3">
-        <div className="px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40">
-          Modules
+        <div className="px-2 py-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#2C3E50]/40">
+          Main Menu
         </div>
-        <ul className="space-y-1">
+        <ul className="space-y-0.5">
           {NAV_ITEMS.map((item) => {
             const isActive = active === item.id;
             return (
@@ -90,35 +96,39 @@ export function Sidebar({ active, onNavigate, user, onLogout, stats }: SidebarPr
                 <button
                   onClick={() => onNavigate(item.id)}
                   className={cn(
-                    "group w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-all",
+                    "group w-full flex items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors border-l-2",
                     isActive
-                      ? "bg-white text-[#0F4C81] shadow-sm"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                      ? "bg-[#0F4C81]/8 border-[#0F4C81] text-[#0F4C81]"
+                      : "border-transparent text-[#2C3E50]/70 hover:bg-[#F5F7FA] hover:text-[#2C3E50]"
                   )}
                 >
                   <span
                     className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded-md transition-colors",
-                      isActive ? "bg-[#0F4C81] text-white" : "bg-white/10 text-[#4F9DDE] group-hover:bg-white/15"
+                      "flex h-8 w-8 items-center justify-center rounded-md transition-colors shrink-0",
+                      isActive
+                        ? "bg-[#0F4C81] text-white"
+                        : "bg-[#F5F7FA] text-[#4F9DDE] group-hover:bg-[#0F4C81]/8 group-hover:text-[#0F4C81]"
                     )}
                   >
                     <item.icon className="h-4 w-4" />
                   </span>
                   <span className="flex-1 min-w-0">
-                    <span className="block text-sm font-semibold leading-tight">{item.label}</span>
                     <span
                       className={cn(
-                        "block text-[11px] leading-tight mt-0.5",
-                        isActive ? "text-[#0F4C81]/55" : "text-white/45"
+                        "block text-sm font-semibold leading-tight",
+                        isActive ? "text-[#0F4C81]" : "text-[#2C3E50]"
                       )}
                     >
+                      {item.label}
+                    </span>
+                    <span className="block text-[11px] leading-tight mt-0.5 text-[#2C3E50]/50">
                       {item.description}
                     </span>
                   </span>
                   <ChevronRight
                     className={cn(
-                      "h-4 w-4 transition-all",
-                      isActive ? "text-[#0F4C81] translate-x-0" : "text-white/30 -translate-x-1 opacity-0 group-hover:opacity-100 group-hover:translate-x-0"
+                      "h-4 w-4 transition-all shrink-0",
+                      isActive ? "text-[#0F4C81] translate-x-0" : "text-[#2C3E50]/25 -translate-x-1 opacity-0 group-hover:opacity-100 group-hover:translate-x-0"
                     )}
                   />
                 </button>
@@ -129,12 +139,25 @@ export function Sidebar({ active, onNavigate, user, onLogout, stats }: SidebarPr
       </nav>
 
       {/* Footer / logout */}
-      <div className="border-t border-white/10 p-3">
+      <div className="border-t border-[#E1E7EF] p-3">
+        <div className="rounded-md bg-[#F5F7FA] p-3 mb-2 flex items-center gap-2.5">
+          <Avatar className="h-8 w-8">
+            <AvatarFallback className="bg-[#2C3E50] text-white text-[10px] font-bold">
+              DIA
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#2C3E50]/45">
+              Administrator
+            </div>
+            <div className="text-xs font-medium text-[#2C3E50] truncate">CIVIX Citizen Cell</div>
+          </div>
+        </div>
         <button
           onClick={onLogout}
-          className="w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/70 hover:bg-white/10 hover:text-white transition-colors"
+          className="w-full flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-[#2C3E50]/70 hover:bg-[#EF4444]/8 hover:text-[#EF4444] transition-colors"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white/10">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-[#F5F7FA] group-hover:bg-[#EF4444]/10">
             <LogOut className="h-4 w-4" />
           </span>
           <span className="font-medium">Sign out of CIVIX</span>
@@ -156,12 +179,12 @@ export function MobileTopNav({
   onNavigate: (view: DashboardView) => void;
 }) {
   return (
-    <div className="lg:hidden bg-[#0F4C81] text-white">
+    <div className="lg:hidden bg-white border-b border-[#E1E7EF]">
       <div className="px-4 h-14 flex items-center justify-between">
-        <CivixLogo variant="light" />
-        <Badge className="bg-[#4F9DDE]/20 text-[#4F9DDE] border-[#4F9DDE]/30 hover:bg-[#4F9DDE]/20">
+        <CivixLogo variant="dark" />
+        <span className="inline-flex items-center rounded-full bg-[#0F4C81]/8 px-2.5 py-1 text-xs font-semibold text-[#0F4C81]">
           Citizen Dashboard
-        </Badge>
+        </span>
       </div>
       <div className="px-3 pb-3 overflow-x-auto civix-scroll">
         <div className="flex gap-2 min-w-max">
@@ -174,8 +197,8 @@ export function MobileTopNav({
                 className={cn(
                   "flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap",
                   isActive
-                    ? "bg-white text-[#0F4C81]"
-                    : "bg-white/10 text-white/80 hover:bg-white/15"
+                    ? "bg-[#0F4C81] text-white"
+                    : "bg-[#F5F7FA] text-[#2C3E50]/70 hover:bg-[#0F4C81]/8 hover:text-[#0F4C81]"
                 )}
               >
                 <item.icon className="h-3.5 w-3.5" />

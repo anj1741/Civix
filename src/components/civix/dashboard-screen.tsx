@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Sidebar, MobileTopNav, type DashboardView } from "./sidebar";
+import { DashboardHomeView } from "./views/dashboard-home";
 import { IssueClickerView } from "./views/issue-clicker";
 import { SchemeFinderView } from "./views/scheme-finder";
 import { JobNotificationsView } from "./views/job-notifications";
@@ -18,15 +19,16 @@ interface DashboardScreenProps {
 }
 
 const VIEW_TITLES: Record<DashboardView, { title: string; subtitle: string }> = {
+  "dashboard-home": { title: "Dashboard", subtitle: "Overview & recent activity" },
   "issue-clicker": { title: "Issue Clicker", subtitle: "AI-powered civic issue reporting" },
   "scheme-finder": { title: "Scheme Finder", subtitle: "Welfare schemes matched to your profile" },
   "job-notifications": { title: "Job Notifications", subtitle: "Public-sector openings & deadlines" },
   "required-documents": { title: "Required Documents", subtitle: "Document checklists for every service" },
-  "emergency-phones": { title: "Emergency Phones", subtitle: "Verified quick-dial contacts" },
+  "emergency-phones": { title: "Emergency Numbers", subtitle: "Quick-dial emergency contacts by department" },
 };
 
 export function DashboardScreen({ user, onLogout }: DashboardScreenProps) {
-  const [active, setActive] = useState<DashboardView>("issue-clicker");
+  const [active, setActive] = useState<DashboardView>("dashboard-home");
 
   return (
     <div className="min-h-screen flex bg-[#F5F7FA]">
@@ -96,6 +98,7 @@ export function DashboardScreen({ user, onLogout }: DashboardScreenProps) {
         {/* Main content */}
         <main className="flex-1 overflow-y-auto civix-scroll">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+            {active === "dashboard-home" && <DashboardHomeView onNavigate={setActive} />}
             {active === "issue-clicker" && <IssueClickerView />}
             {active === "scheme-finder" && <SchemeFinderView />}
             {active === "job-notifications" && <JobNotificationsView />}

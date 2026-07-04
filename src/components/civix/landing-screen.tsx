@@ -5,15 +5,13 @@ import { CivixLogo } from "./logo";
 import { AuthModal } from "./auth-modal";
 import { Button } from "@/components/ui/button";
 import {
-  Camera,
-  Route,
-  Activity,
   ShieldCheck,
   ArrowRight,
-  CheckCircle2,
-  Users,
   Building2,
-  Phone,
+  Trees,
+  Zap,
+  CheckCircle2,
+  Sparkles,
 } from "lucide-react";
 
 interface LandingScreenProps {
@@ -63,29 +61,28 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
         </div>
       </header>
 
-      {/* ===== Hero ===== */}
-      <section className="relative overflow-hidden">
-        {/* Decorative navy band */}
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0F4C81] via-[#0F4C81] to-[#0a3a64]" />
-        {/* Soft sky-blue glow */}
-        <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-[#4F9DDE]/30 blur-3xl" />
-        <div className="absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-[#4F9DDE]/20 blur-3xl" />
+      {/* ===== Hero — minimalist left-hand text block ===== */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#0F4C81] via-[#0F4C81] to-[#0a3a64]">
+        {/* Soft sky-blue glow accents */}
+        <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-[#4F9DDE]/25 blur-3xl" />
+        <div className="absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-[#4F9DDE]/15 blur-3xl" />
 
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left: copy */}
-          <div className="text-white">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-28 grid lg:grid-cols-12 gap-12 items-center">
+          {/* Left: concise text hero */}
+          <div className="lg:col-span-7 text-white">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium ring-1 ring-white/20 backdrop-blur">
               <ShieldCheck className="h-3.5 w-3.5 text-[#4F9DDE]" />
               An Official Citizen Engagement Initiative
             </span>
-            <h1 className="mt-5 text-4xl lg:text-5xl font-bold tracking-tight leading-[1.1]">
-              Your city, <span className="text-[#4F9DDE]">your voice</span>.<br />
+            <h1 className="mt-5 text-4xl lg:text-5xl xl:text-6xl font-bold tracking-tight leading-[1.05]">
+              Your city, <span className="text-[#4F9DDE]">your voice</span>.
+              <br />
               Report. Resolve. Rebuild.
             </h1>
             <p className="mt-5 text-lg text-white/80 max-w-xl leading-relaxed">
-              CIVIX is an AI-powered civic platform that turns everyday citizen reports into
-              routed, tracked, and resolved cases — while also surfacing welfare schemes,
-              public jobs, and emergency contacts in one trusted portal.
+              CIVIX is an AI-powered civic platform that automatically routes citizen reports
+              to the right government department — turning everyday complaints into tracked,
+              resolved cases.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Button
@@ -105,94 +102,19 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
                 I already have an account
               </Button>
             </div>
-
-            {/* Trust strip */}
-            <div className="mt-10 grid grid-cols-3 gap-6 max-w-md">
-              {[
-                { label: "Citizens served", value: "2.4M+" },
-                { label: "Issues resolved", value: "318K" },
-                { label: "Avg. resolution", value: "4.2 days" },
-              ].map((s) => (
-                <div key={s.label}>
-                  <div className="text-2xl font-bold text-white">{s.value}</div>
-                  <div className="text-xs text-white/60 mt-0.5">{s.label}</div>
-                </div>
-              ))}
-            </div>
           </div>
 
-          {/* Right: visual mock card */}
-          <div className="relative">
-            <div className="rounded-2xl bg-white shadow-2xl shadow-black/20 ring-1 ring-black/5 overflow-hidden">
-              {/* Mock app top bar */}
-              <div className="bg-[#0F4C81] px-4 py-3 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-white">
-                  <div className="h-2 w-2 rounded-full bg-[#4F9DDE]" />
-                  <span className="text-xs font-semibold tracking-wide">CIVIX · Live Demo</span>
-                </div>
-                <div className="flex gap-1.5">
-                  <div className="h-2 w-2 rounded-full bg-white/30" />
-                  <div className="h-2 w-2 rounded-full bg-white/30" />
-                  <div className="h-2 w-2 rounded-full bg-white/30" />
-                </div>
-              </div>
-              <div className="p-5 space-y-4">
-                {/* Mock upload tile */}
-                <div className="rounded-xl border-2 border-dashed border-[#4F9DDE]/40 bg-[#4F9DDE]/5 p-4 flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-lg bg-[#0F4C81] flex items-center justify-center">
-                    <Camera className="h-5 w-5 text-white" />
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-sm font-semibold text-[#2C3E50]">pothole_main_st.jpg</div>
-                    <div className="text-xs text-[#2C3E50]/60">Uploaded · 2.4 MB</div>
-                  </div>
-                  <CheckCircle2 className="h-5 w-5 text-[#2E8B57]" />
-                </div>
-
-                {/* Mock AI autofill */}
-                <div className="rounded-xl border border-[#E1E7EF] bg-[#F5F7FA] p-4 space-y-2.5">
-                  <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-1.5 rounded-full bg-[#2E8B57] animate-pulse" />
-                    <span className="text-xs font-semibold text-[#0F4C81] uppercase tracking-wider">AI Analysis</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#2C3E50]/70">Detected category</span>
-                    <span className="font-semibold text-[#0F4C81] bg-[#4F9DDE]/10 px-2 py-0.5 rounded">Pothole</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#2C3E50]/70">Routed to</span>
-                    <span className="font-semibold text-[#2C3E50]">Municipal Dept.</span>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#2C3E50]/70">Location</span>
-                    <span className="font-mono text-xs text-[#2C3E50]">28.6139°N, 77.2090°E</span>
-                  </div>
-                </div>
-
-                {/* Mock progress */}
-                <div className="flex items-center gap-2 text-xs text-[#2C3E50]/70">
-                  <Activity className="h-3.5 w-3.5 text-[#2E8B57]" />
-                  Tracking ID <span className="font-mono font-semibold text-[#2C3E50]">CVX-2026-04891</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Floating mini-card */}
-            <div className="absolute -bottom-5 -left-5 hidden sm:flex items-center gap-3 rounded-xl bg-white p-3 pr-4 shadow-xl ring-1 ring-black/5">
-              <div className="h-9 w-9 rounded-full bg-[#2E8B57]/15 flex items-center justify-center">
-                <CheckCircle2 className="h-5 w-5 text-[#2E8B57]" />
-              </div>
-              <div>
-                <div className="text-xs text-[#2C3E50]/60">Issue resolved</div>
-                <div className="text-sm font-semibold text-[#2C3E50]">in 3 days, 6 hours</div>
-              </div>
+          {/* Right: corporate illustration block representing urban civic improvements */}
+          <div className="lg:col-span-5">
+            <div className="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/20 ring-1 ring-white/10">
+              <CivicIllustration />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ===== What is CIVIX ===== */}
-      <section id="what" className="py-16 lg:py-20">
+      {/* ===== What is CIVIX? — single concise informational section ===== */}
+      <section id="what" className="py-16 lg:py-20 bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-5">
@@ -200,52 +122,61 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
                 <span className="h-px w-6 bg-[#4F9DDE]" /> What is CIVIX?
               </span>
               <h2 className="mt-3 text-3xl lg:text-4xl font-bold text-[#0F4C81] tracking-tight">
-                A single, AI-powered bridge between citizens and government.
+                An automated complaint routing platform for citizens.
               </h2>
               <p className="mt-4 text-[#2C3E50]/80 leading-relaxed">
-                CIVIX replaces fragmented helplines, paper forms, and unresponsive inboxes with
-                one intelligent portal. Citizens snap a photo of any civic issue — a pothole,
-                a broken streetlight, garbage pile-up — and CIVIX automatically categorizes it,
-                routes it to the right department, and gives the citizen a tracking ID within
-                seconds. Beyond complaints, CIVIX also surfaces welfare schemes, public-sector
-                job openings, document checklists, and verified emergency phone numbers, so
-                citizens don&apos;t have to navigate a maze of departmental websites.
+                CIVIX replaces fragmented helplines and unresponsive inboxes with one
+                intelligent portal. Citizens upload a photo of any civic issue — a pothole,
+                broken streetlight, or garbage pile-up — and CIVIX automatically categorizes it,
+                routes it to the responsible department, and issues a tracking ID within seconds.
               </p>
               <p className="mt-4 text-[#2C3E50]/80 leading-relaxed">
-                Every report is end-to-end encrypted and tied to a verifiable tracking ID.
-                Departments receive a structured ticket with photo evidence, location
-                coordinates, and suggested priority. Citizens receive real-time status updates
-                and resolution confirmations — turning civic engagement from a black box into a
-                transparent, accountable loop.
+                Departments receive a structured ticket with photo evidence, GPS coordinates,
+                and suggested priority. Citizens receive real-time status updates and resolution
+                confirmations — turning civic engagement from a black box into a transparent,
+                accountable loop.
               </p>
+
+              <div className="mt-6 space-y-2.5">
+                {[
+                  "End-to-end encrypted, identity-verified reporting",
+                  "AI auto-classification in under 5 seconds",
+                  "Real-time status updates by SMS and email",
+                ].map((point) => (
+                  <div key={point} className="flex items-center gap-2 text-sm text-[#2C3E50]">
+                    <CheckCircle2 className="h-4 w-4 text-[#2E8B57] shrink-0" />
+                    {point}
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
               {[
                 {
-                  icon: Camera,
-                  title: "Snap & Upload",
-                  body: "Citizens capture a photo of the civic issue from their phone. CIVIX accepts images up to 10MB and auto-compresses for faster routing.",
-                },
-                {
-                  icon: Route,
+                  icon: Sparkles,
                   title: "AI Auto-routing",
-                  body: "Computer vision detects the issue category (pothole, streetlight, garbage, water leak). The ticket is routed to the right department instantly.",
-                },
-                {
-                  icon: Activity,
-                  title: "Real-Time Tracking",
-                  body: "Each ticket gets a unique ID. Citizens receive status changes — Acknowledged → In Progress → Resolved — by SMS and email.",
+                  body: "Computer vision detects the issue category and routes the ticket to the right department — Municipal, Public Works, Electricity, or Water Authority — in under 5 seconds.",
                 },
                 {
                   icon: ShieldCheck,
                   title: "Verified & Encrypted",
                   body: "Every report is tied to a verified phone number and end-to-end encrypted. Misuse is detected and filtered before reaching departments.",
                 },
+                {
+                  icon: Building2,
+                  title: "Structured Tickets",
+                  body: "Departments receive a structured ticket with photo evidence, location coordinates, and suggested priority — no more lost emails or vague complaints.",
+                },
+                {
+                  icon: Trees,
+                  title: "Transparent Resolution",
+                  body: "Citizens receive a unique tracking ID and real-time status updates — Acknowledged → In Progress → Resolved — closing the accountability loop.",
+                },
               ].map((c) => (
                 <div
                   key={c.title}
-                  className="rounded-xl bg-white p-5 ring-1 ring-[#E1E7EF] hover:ring-[#4F9DDE]/40 hover:shadow-md transition-all"
+                  className="rounded-xl bg-[#F5F7FA] p-5 ring-1 ring-[#E1E7EF] hover:ring-[#4F9DDE]/40 hover:shadow-md transition-all"
                 >
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#0F4C81]/8 text-[#0F4C81]">
                     <c.icon className="h-5 w-5" />
@@ -259,109 +190,23 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
         </div>
       </section>
 
-      {/* ===== How it helps the public — 3-step grid ===== */}
-      <section id="how" className="py-16 lg:py-20 bg-white border-y border-[#E1E7EF]">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4F9DDE]">
-              <span className="h-px w-6 bg-[#4F9DDE]" /> How it helps the public
-            </span>
-            <h2 className="mt-3 text-3xl lg:text-4xl font-bold text-[#0F4C81] tracking-tight">
-              From civic frustration to civic resolution — in three steps.
-            </h2>
-            <p className="mt-3 text-[#2C3E50]/70">
-              No paperwork. No phone tag. No lost emails. Just snap, submit, and track.
-            </p>
-          </div>
-
-          <div className="mt-12 grid md:grid-cols-3 gap-6 relative">
-            {/* Connecting line */}
-            <div className="hidden md:block absolute top-12 left-[16.66%] right-[16.66%] h-px bg-gradient-to-r from-[#4F9DDE]/0 via-[#4F9DDE]/40 to-[#4F9DDE]/0" />
-
-            {[
-              {
-                step: "01",
-                icon: Camera,
-                title: "Snap & Upload",
-                body: "Open CIVIX, tap ‘Report an Issue’, and upload a photo of the problem. The app captures your GPS coordinates automatically so you don’t have to type an address.",
-                accent: "Snap",
-              },
-              {
-                step: "02",
-                icon: Route,
-                title: "AI Auto-routing",
-                body: "Our vision model classifies the issue and identifies the responsible department — Municipal Corporation, Public Works, Electricity Board, or Water Authority — in under 5 seconds.",
-                accent: "Route",
-              },
-              {
-                step: "03",
-                icon: Activity,
-                title: "Real-Time Tracking",
-                body: "Receive a tracking ID instantly. Watch status updates as the department acknowledges, picks up, and resolves your ticket. Rate the resolution when it’s done.",
-                accent: "Track",
-              },
-            ].map((s) => (
-              <div key={s.step} className="relative rounded-2xl bg-[#F5F7FA] p-6 ring-1 ring-[#E1E7EF]">
-                <div className="flex items-center justify-between">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#0F4C81] text-white shadow-md shadow-[#0F4C81]/20">
-                    <s.icon className="h-6 w-6" />
-                  </div>
-                  <span className="text-3xl font-bold text-[#4F9DDE]/30">{s.step}</span>
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-[#2C3E50]">{s.title}</h3>
-                <p className="mt-2 text-sm text-[#2C3E50]/70 leading-relaxed">{s.body}</p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#0F4C81]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#2E8B57]" /> {s.accent} verified
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ===== Impact / Module preview ===== */}
-      <section id="impact" className="py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#4F9DDE]">
-              <span className="h-px w-6 bg-[#4F9DDE]" /> Beyond complaints
-            </span>
-            <h2 className="mt-3 text-3xl lg:text-4xl font-bold text-[#0F4C81] tracking-tight">
-              One portal. Five citizen services.
-            </h2>
-          </div>
-
-          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {[
-              { icon: Camera, title: "Issue Clicker", body: "Report civic issues with AI auto-routing." },
-              { icon: Users, title: "Scheme Finder", body: "Discover welfare schemes you qualify for." },
-              { icon: Building2, title: "Job Notifications", body: "Public-sector jobs with deadline alerts." },
-              { icon: ShieldCheck, title: "Required Documents", body: "Checklists for every scheme and job." },
-              { icon: Phone, title: "Emergency Phones", body: "Verified quick-dial contacts by category." },
-            ].map((m) => (
-              <div
-                key={m.title}
-                className="rounded-xl bg-white p-5 ring-1 ring-[#E1E7EF] hover:ring-[#4F9DDE]/40 hover:-translate-y-0.5 transition-all"
-              >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#4F9DDE]/10 text-[#0F4C81]">
-                  <m.icon className="h-4.5 w-4.5" />
-                </div>
-                <h3 className="mt-3 font-semibold text-[#2C3E50] text-sm">{m.title}</h3>
-                <p className="mt-1 text-xs text-[#2C3E50]/65 leading-relaxed">{m.body}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-12 text-center">
-            <Button
-              onClick={openRegister}
-              size="lg"
-              className="bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-12 px-8 shadow-md"
-            >
-              Create your CIVIX account
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
+      {/* ===== Final CTA strip ===== */}
+      <section className="py-12 bg-[#F5F7FA] border-t border-[#E1E7EF]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+          <h3 className="text-2xl font-bold text-[#0F4C81] tracking-tight">
+            Ready to make your city heard?
+          </h3>
+          <p className="mt-2 text-sm text-[#2C3E50]/70">
+            Create your CIVIX account in under 2 minutes. No paperwork, no fees.
+          </p>
+          <Button
+            onClick={openRegister}
+            size="lg"
+            className="mt-5 bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-12 px-8 shadow-md"
+          >
+            Create your CIVIX account
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
         </div>
       </section>
 
@@ -388,7 +233,6 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
               <div className="font-semibold text-white/90 mb-2">Quick links</div>
               <ul className="space-y-1.5 text-white/70">
                 <li><a href="#what" className="hover:text-white">About CIVIX</a></li>
-                <li><a href="#how" className="hover:text-white">How it helps</a></li>
                 <li><button onClick={openLogin} className="hover:text-white">Citizen Login</button></li>
                 <li><button onClick={openRegister} className="hover:text-white">New Registration</button></li>
               </ul>
@@ -408,5 +252,166 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
         onAuthenticated={onAuthenticated}
       />
     </div>
+  );
+}
+
+/**
+ * Corporate illustration block representing urban civic improvements.
+ * Built as inline SVG so it stays crisp at any size and inherits the brand palette.
+ */
+function CivicIllustration() {
+  return (
+    <svg
+      viewBox="0 0 600 480"
+      className="w-full h-full block"
+      role="img"
+      aria-label="Illustration of urban civic improvements — clean streets, maintained infrastructure, and green public spaces."
+    >
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4F9DDE" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="#0F4C81" stopOpacity="0.1" />
+        </linearGradient>
+        <linearGradient id="bldgGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.06" />
+        </linearGradient>
+      </defs>
+
+      {/* Sky background */}
+      <rect width="600" height="480" fill="#0F4C81" />
+      <rect width="600" height="320" fill="url(#skyGrad)" />
+
+      {/* Sun/glow */}
+      <circle cx="490" cy="100" r="42" fill="#4F9DDE" opacity="0.35" />
+      <circle cx="490" cy="100" r="26" fill="#FFFFFF" opacity="0.25" />
+
+      {/* Background skyline */}
+      <g opacity="0.55" fill="url(#bldgGrad)">
+        <rect x="40" y="180" width="60" height="140" rx="3" />
+        <rect x="110" y="140" width="50" height="180" rx="3" />
+        <rect x="170" y="200" width="70" height="120" rx="3" />
+        <rect x="460" y="170" width="55" height="150" rx="3" />
+        <rect x="525" y="200" width="55" height="120" rx="3" />
+      </g>
+
+      {/* Building windows */}
+      <g fill="#4F9DDE" opacity="0.5">
+        {Array.from({ length: 5 }).map((_, r) =>
+          Array.from({ length: 4 }).map((_, c) => (
+            <rect key={`w1-${r}-${c}`} x={50 + c * 12} y={195 + r * 22} width="6" height="8" rx="1" />
+          ))
+        )}
+        {Array.from({ length: 6 }).map((_, r) =>
+          Array.from({ length: 3 }).map((_, c) => (
+            <rect key={`w2-${r}-${c}`} x={120 + c * 13} y={155 + r * 25} width="6" height="9" rx="1" />
+          ))
+        )}
+        {Array.from({ length: 5 }).map((_, r) =>
+          Array.from({ length: 4 }).map((_, c) => (
+            <rect key={`w3-${r}-${c}`} x={470 + c * 11} y={185 + r * 22} width="6" height="8" rx="1" />
+          ))
+        )}
+      </g>
+
+      {/* Foreground mid-rise buildings (clean, maintained) */}
+      <g>
+        <rect x="240" y="160" width="100" height="160" rx="4" fill="#FFFFFF" opacity="0.92" />
+        <rect x="240" y="160" width="100" height="22" rx="4" fill="#0F4C81" />
+        {/* Windows */}
+        <g fill="#4F9DDE" opacity="0.85">
+          {Array.from({ length: 5 }).map((_, r) =>
+            Array.from({ length: 4 }).map((_, c) => (
+              <rect key={`fw-${r}-${c}`} x={250 + c * 22} y={195 + r * 24} width="14" height="14" rx="2" />
+            ))
+          )}
+        </g>
+        {/* Door */}
+        <rect x="278" y="280" width="22" height="40" rx="2" fill="#0F4C81" opacity="0.85" />
+      </g>
+
+      {/* Street level */}
+      <rect x="0" y="320" width="600" height="160" fill="#2C3E50" opacity="0.55" />
+      <rect x="0" y="320" width="600" height="6" fill="#4F9DDE" opacity="0.6" />
+
+      {/* Clean road with lane markings */}
+      <g>
+        <rect x="0" y="380" width="600" height="60" fill="#1a2632" />
+        <g fill="#FFFFFF" opacity="0.7">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <rect key={`lane-${i}`} x={i * 80 + 10} y="406" width="40" height="3" rx="1" />
+          ))}
+        </g>
+      </g>
+
+      {/* Smooth pothole-free road patch (highlighted) */}
+      <g>
+        <ellipse cx="160" cy="410" rx="55" ry="10" fill="#2E8B57" opacity="0.25" />
+        <ellipse cx="160" cy="410" rx="48" ry="7" fill="#2E8B57" opacity="0.5" />
+      </g>
+
+      {/* Trees (green public spaces) */}
+      <g>
+        {[60, 380, 540].map((x, i) => (
+          <g key={`tree-${i}`}>
+            <rect x={x - 3} y="340" width="6" height="40" fill="#5a3a1f" opacity="0.85" />
+            <circle cx={x} cy="335" r="20" fill="#2E8B57" opacity="0.85" />
+            <circle cx={x - 8} cy="345" r="14" fill="#2E8B57" opacity="0.7" />
+            <circle cx={x + 8} cy="345" r="14" fill="#2E8B57" opacity="0.7" />
+          </g>
+        ))}
+      </g>
+
+      {/* Working streetlight */}
+      <g>
+        <rect x="350" y="280" width="4" height="100" fill="#FFFFFF" opacity="0.85" />
+        <circle cx="352" cy="280" r="8" fill="#4F9DDE" />
+        <circle cx="352" cy="280" r="14" fill="#4F9DDE" opacity="0.35" />
+      </g>
+
+      {/* Citizen figures (small, representing community) */}
+      <g fill="#FFFFFF" opacity="0.9">
+        <g>
+          <circle cx="200" cy="445" r="5" />
+          <rect x="195" y="450" width="10" height="14" rx="3" />
+        </g>
+        <g>
+          <circle cx="225" cy="445" r="5" />
+          <rect x="220" y="450" width="10" height="14" rx="3" />
+        </g>
+        <g>
+          <circle cx="450" cy="445" r="5" />
+          <rect x="445" y="450" width="10" height="14" rx="3" />
+        </g>
+      </g>
+
+      {/* Overlay label */}
+      <g>
+        <rect x="32" y="32" width="220" height="44" rx="8" fill="#FFFFFF" opacity="0.12" />
+        <rect x="32" y="32" width="220" height="44" rx="8" fill="none" stroke="#FFFFFF" strokeOpacity="0.25" />
+        <text
+          x="44"
+          y="55"
+          fontFamily="system-ui, -apple-system, sans-serif"
+          fontSize="11"
+          fontWeight="700"
+          fill="#FFFFFF"
+          opacity="0.95"
+          letterSpacing="0.05em"
+        >
+          URBAN CIVIC IMPROVEMENT
+        </text>
+        <text
+          x="44"
+          y="68"
+          fontFamily="system-ui, -apple-system, sans-serif"
+          fontSize="9"
+          fill="#FFFFFF"
+          opacity="0.65"
+        >
+          Maintained · Routed · Resolved
+        </text>
+      </g>
+    </svg>
   );
 }
