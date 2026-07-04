@@ -2,7 +2,7 @@
 
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { HighlightButton } from "@/components/ui/highlight-button";
 import {
   Building2,
   Calendar,
@@ -130,9 +130,14 @@ export function JobNotificationsView() {
             warnings — we&apos;ll alert you 7 days and 1 day before each deadline.
           </p>
         </div>
-        <Button variant="outline" className="border-[#0F4C81] text-[#0F4C81] hover:bg-[#0F4C81]/5 self-start">
+        <HighlightButton
+          variant="outline"
+          highlightColor="rgba(79, 157, 222, 0.22)"
+          borderColor="rgba(15, 76, 129, 0.55)"
+          className="border-[#0F4C81] text-[#0F4C81] hover:bg-[#0F4C81]/5 self-start h-9"
+        >
           <Bell className="h-4 w-4 mr-1.5" /> Notification Preferences
-        </Button>
+        </HighlightButton>
       </div>
 
       {/* Timeline feed */}
@@ -253,12 +258,14 @@ export function JobNotificationsView() {
                         <div className="text-[10px] text-[#2C3E50]/55">days left</div>
                       </div>
 
-                      <Button
+                      <HighlightButton
                         size="sm"
+                        highlightColor="rgba(79, 157, 222, 0.45)"
+                        borderColor="rgba(79, 157, 222, 0.85)"
                         className="bg-[#0F4C81] hover:bg-[#0d4273] text-white font-medium h-9 lg:mt-1"
                       >
                         <ExternalLink className="h-3.5 w-3.5 mr-1" /> Apply
-                      </Button>
+                      </HighlightButton>
                     </div>
                   </div>
                 </Card>

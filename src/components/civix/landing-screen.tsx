@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { CivixLogo } from "./logo";
 import { AuthModal } from "./auth-modal";
-import { Button } from "@/components/ui/button";
+import { HighlightButton } from "@/components/ui/highlight-button";
 import {
   ShieldCheck,
   ArrowRight,
@@ -47,21 +47,25 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
             <a href="#contact" className="hover:text-[#0F4C81] transition-colors">Contact</a>
           </nav>
           <div className="flex items-center gap-2">
-            <Button
+            <HighlightButton
               onClick={openLogin}
               variant="ghost"
-              className="text-[#0F4C81] hover:bg-[#0F4C81]/5 hover:text-[#0F4C81] font-medium"
+              highlightColor="rgba(79, 157, 222, 0.18)"
+              borderColor="rgba(15, 76, 129, 0.35)"
+              className="px-4 py-2 text-[#0F4C81] hover:bg-[#0F4C81]/5 hover:text-[#0F4C81] font-medium h-9"
               style={{ fontFamily: "var(--font-heading), sans-serif" }}
             >
               Login
-            </Button>
-            <Button
+            </HighlightButton>
+            <HighlightButton
               onClick={openRegister}
-              className="bg-[#0F4C81] hover:bg-[#0d4273] text-white font-medium shadow-sm"
+              highlightColor="rgba(79, 157, 222, 0.45)"
+              borderColor="rgba(79, 157, 222, 0.85)"
+              className="px-4 py-2 bg-[#0F4C81] hover:bg-[#0d4273] text-white font-medium h-9 shadow-sm"
               style={{ fontFamily: "var(--font-heading), sans-serif" }}
             >
               Register
-            </Button>
+            </HighlightButton>
           </div>
         </div>
       </header>
@@ -104,24 +108,28 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
 
           {/* Action row — dual centered buttons */}
           <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Button
+            <HighlightButton
               onClick={openRegister}
               size="lg"
+              highlightColor="rgba(255, 255, 255, 0.55)"
+              borderColor="rgba(255, 255, 255, 0.9)"
               className="bg-[#4F9DDE] hover:bg-[#3a8bcc] text-white font-semibold h-12 px-7 shadow-lg shadow-[#0a3a64]/30"
               style={{ fontFamily: "var(--font-heading), sans-serif" }}
             >
               Get Started — It&apos;s Free
               <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
-            <Button
+            </HighlightButton>
+            <HighlightButton
               onClick={openLogin}
               size="lg"
               variant="outline"
+              highlightColor="rgba(79, 157, 222, 0.35)"
+              borderColor="rgba(255, 255, 255, 0.65)"
               className="border-white/40 bg-white/5 text-white hover:bg-white/10 hover:text-white font-medium h-12 px-7"
               style={{ fontFamily: "var(--font-heading), sans-serif" }}
             >
               I Already Have an Account
-            </Button>
+            </HighlightButton>
           </div>
         </div>
       </section>
@@ -223,15 +231,17 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
 
           {/* Final CTA */}
           <div className="mt-14 text-center">
-            <Button
+            <HighlightButton
               onClick={openRegister}
               size="lg"
+              highlightColor="rgba(79, 157, 222, 0.45)"
+              borderColor="rgba(79, 157, 222, 0.85)"
               className="bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-12 px-8 shadow-md"
               style={{ fontFamily: "var(--font-heading), sans-serif" }}
             >
               Create your CIVIX account
               <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
+            </HighlightButton>
           </div>
         </div>
       </section>

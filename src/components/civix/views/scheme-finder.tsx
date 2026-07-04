@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { HighlightButton } from "@/components/ui/highlight-button";
 import { Input } from "@/components/ui/input";
 import {
   Users,
@@ -244,11 +244,13 @@ export function SchemeFinderView() {
             </div>
 
             {/* CTA */}
-            <Button
-              className="mt-4 w-full bg-[#0F4C81] hover:bg-[#0d4273] text-white font-medium h-10 mt-auto"
+            <HighlightButton
+              highlightColor="rgba(46, 139, 87, 0.4)"
+              borderColor="rgba(46, 139, 87, 0.9)"
+              className="mt-4 w-full bg-[#2E8B57] hover:bg-[#257247] text-white font-medium h-10"
             >
               <ExternalLink className="h-4 w-4 mr-1.5" /> Apply on External Platform
-            </Button>
+            </HighlightButton>
           </Card>
         ))}
       </div>

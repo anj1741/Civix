@@ -5,7 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { HighlightButton } from "@/components/ui/highlight-button";
 import { Mail, Lock, User, Phone, ShieldCheck, Eye, EyeOff } from "lucide-react";
 
 interface AuthModalProps {
@@ -133,12 +133,14 @@ export function AuthModal({ open, defaultTab = "login", onOpenChange, onAuthenti
                 </div>
               </div>
 
-              <Button
+              <HighlightButton
                 type="submit"
+                highlightColor="rgba(79, 157, 222, 0.45)"
+                borderColor="rgba(79, 157, 222, 0.85)"
                 className="w-full bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-11 shadow-sm" style={{ fontFamily: "var(--font-heading), sans-serif" }}
               >
                 Sign in to CIVIX
-              </Button>
+              </HighlightButton>
 
               <p className="text-center text-xs text-[#2C3E50]/60 pt-1" style={{ fontFamily: "var(--font-body), sans-serif" }}>
                 By signing in you agree to the CIVIX Terms of Use & Privacy Policy.
@@ -217,12 +219,14 @@ export function AuthModal({ open, defaultTab = "login", onOpenChange, onAuthenti
                 </div>
               </div>
 
-              <Button
+              <HighlightButton
                 type="submit"
+                highlightColor="rgba(79, 157, 222, 0.45)"
+                borderColor="rgba(79, 157, 222, 0.85)"
                 className="w-full bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-11 shadow-sm mt-1" style={{ fontFamily: "var(--font-heading), sans-serif" }}
               >
                 Create my CIVIX account
-              </Button>
+              </HighlightButton>
 
               <p className="text-center text-xs text-[#2C3E50]/60" style={{ fontFamily: "var(--font-body), sans-serif" }}>
                 A one-time OTP will be sent to verify your phone number.

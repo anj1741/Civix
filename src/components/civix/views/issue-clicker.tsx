@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { HighlightButton } from "@/components/ui/highlight-button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -222,8 +223,10 @@ export function IssueClickerView() {
                 <p className="mt-1 text-sm text-[#2C3E50]/60">
                   or click to browse · JPG, PNG, HEIC · up to 10 MB
                 </p>
-                <Button
+                <HighlightButton
                   type="button"
+                  highlightColor="rgba(79, 157, 222, 0.45)"
+                  borderColor="rgba(79, 157, 222, 0.85)"
                   className="mt-5 bg-[#0F4C81] hover:bg-[#0d4273] text-white font-medium"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -231,7 +234,7 @@ export function IssueClickerView() {
                   }}
                 >
                   <Camera className="h-4 w-4 mr-1.5" /> Choose Photo
-                </Button>
+                </HighlightButton>
 
                 <div className="mt-5 flex items-center justify-center gap-2">
                   <button
