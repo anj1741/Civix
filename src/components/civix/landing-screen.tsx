@@ -15,6 +15,13 @@ import {
   Phone,
   Mail,
 } from "lucide-react";
+import {
+  Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
+} from "@/components/ui/accordion";
+import { LocationTag } from "@/components/ui/location-tag";
 
 interface LandingScreenProps {
   onAuthenticated: (user: { firstName: string; lastName: string; email: string }) => void;
@@ -44,7 +51,7 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
             <a href="#what" className="hover:text-[#0F4C81] transition-colors">Platform</a>
             <a href="#how" className="hover:text-[#0F4C81] transition-colors">How It Helps</a>
             <a href="#tracking" className="hover:text-[#0F4C81] transition-colors">Tracking</a>
-            <a href="#contact" className="hover:text-[#0F4C81] transition-colors">Contact</a>
+            <a href="#contact" className="hover:text-[#0F4C81] transition-colors">FAQ's</a>
           </nav>
           <div className="flex items-center gap-2">
             <HighlightButton
@@ -242,6 +249,70 @@ export function LandingScreen({ onAuthenticated }: LandingScreenProps) {
               Create your CIVIX account
               <ArrowRight className="ml-2 h-4 w-4" />
             </HighlightButton>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== FAQ (Frequently Asked Questions) Section ===== */}
+      <section className="py-16 lg:py-24 bg-[#F5F7FA] border-t border-b border-[#E1E7EF]">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          {/* Section header */}
+          <div className="text-center max-w-2xl mx-auto mb-12 flex flex-col items-center">
+            <div className="mb-4">
+              <LocationTag />
+            </div>
+            <h2 className="text-3xl lg:text-4xl font-bold text-[#0F4C81] tracking-tight" style={{ fontFamily: "var(--font-heading), sans-serif" }}>
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-3 text-[#2C3E50]/70 text-sm" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+              Find answers to common questions about CIVIX and its services.
+            </p>
+          </div>
+
+          {/* Accordion container */}
+          <div className="max-w-3xl mx-auto">
+            <Accordion type="single" collapsible className="w-full space-y-4">
+              {[
+                {
+                  value: "faq-1",
+                  q: "Why should I create an account?",
+                  a: "Creating an account allows you to securely access personalized government services, report civic issues, track complaints, save important information, and receive updates relevant to your profile.",
+                },
+                {
+                  value: "faq-2",
+                  q: "Why do I need to verify my email?",
+                  a: "Email verification helps protect your account, prevents unauthorized registrations, and ensures important notifications are delivered to the correct email address.",
+                },
+                {
+                  value: "faq-3",
+                  q: "Is my personal information secure?",
+                  a: "Yes. Your personal information is securely protected using encrypted authentication and secure backend technologies. CIVIX is committed to safeguarding your data and privacy.",
+                },
+                {
+                  value: "faq-4",
+                  q: "Can I report civic issues through CIVIX?",
+                  a: "Yes. You can report issues such as potholes, garbage accumulation, water leakage, broken streetlights, and other civic problems directly through the portal.",
+                },
+                {
+                  value: "faq-5",
+                  q: "Does CIVIX provide document guidance?",
+                  a: "Yes. CIVIX helps you understand the documents required for various government services and applications.",
+                },
+              ].map((item) => (
+                <AccordionItem
+                  key={item.value}
+                  value={item.value}
+                  className="bg-white rounded-xl border border-[#E1E7EF] px-5 py-1 shadow-sm hover:border-[#4F9DDE]/30 transition-all"
+                >
+                  <AccordionTrigger className="text-base font-semibold text-[#0F4C81] hover:no-underline font-heading">
+                    {item.q}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-sm text-[#2C3E50]/75 leading-relaxed font-body">
+                    {item.a}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
           </div>
         </div>
       </section>

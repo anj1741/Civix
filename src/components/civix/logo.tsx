@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface LogoProps {
@@ -7,13 +8,27 @@ interface LogoProps {
 }
 
 /**
- * CIVIX logo mark — three unified citizen figures standing on a curved blue base.
- * Inline SVG so it scales crisply at any size and inherits brand colors.
+ * CIVIX logo mark.
+ * Renders the new PNG logo, falling back to the inline vector SVG if the asset is missing or fails to load.
  */
 export function CivixLogo({ variant = "dark", className, showWordmark = true }: LogoProps) {
+  const [imageError, setImageError] = useState(false);
   const navy = "#0F4C81";
   const sky = "#4F9DDE";
   const wordmarkColor = variant === "light" ? "#FFFFFF" : "#0F4C81";
+
+  if (!imageError) {
+    return (
+      <div className={cn("flex items-center select-none", className)}>
+        <img
+          src="/logo.png"
+          alt="CIVIX logo"
+          className="h-10 w-auto object-contain"
+          onError={() => setImageError(true)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={cn("flex items-center gap-2.5 select-none", className)}>
@@ -41,7 +56,7 @@ export function CivixLogo({ variant = "dark", className, showWordmark = true }: 
         <circle cx="20" cy="22" r="5" fill={sky} />
         <path d="M12 40 C 12 30, 28 30, 28 40 Z" fill={navy} />
 
-        {/* Center figure (slightly elevated to suggest unity / leadership) */}
+        {/* Center figure */}
         <circle cx="32" cy="18" r="5.6" fill={navy} />
         <path d="M23 38 C 23 27, 41 27, 41 38 Z" fill={sky} />
 

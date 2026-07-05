@@ -15,6 +15,7 @@ import {
   User,
 } from "lucide-react";
 import { toast } from "sonner";
+import api from "@/lib/api";
 
 interface Message {
   id: string;
@@ -29,42 +30,6 @@ const QUICK_PROMPTS = [
   "What documents do I need for PM-KISAN?",
   "Find me emergency numbers",
 ];
-
-const AI_REPLIES: { match: RegExp; reply: string }[] = [
-  {
-    match: /pothole|road|street/i,
-    reply:
-      "To report a pothole, open the Issue Clicker module from the left sidebar, tap ‘Choose Photo’, and upload an image of the pothole. Our AI will auto-classify it as a Road issue, route it to the Municipal Corporation — Roads Division, and generate a tracking ID within seconds. You can also try the sample photo on the upload tile.",
-  },
-  {
-    match: /pmay|housing|house/i,
-    reply:
-      "PMAY (Urban) eligibility: (1) Annual family income ≤ ₹6 lakh, (2) No pucca house in family name, (3) Resident of a notified urban area. Based on your profile (Sector 14, New Delhi, income ₹4.8 L) you have a 92% match. Tap the Scheme Finder module → Housing filter to see the full card and apply on the external PMAY portal.",
-  },
-  {
-    match: /pm-kisan|kisan|farmer|agricultur/i,
-    reply:
-      "PM-KISAN requires: small/marginal farmer family with cultivable land in your name, excluding income-tax payers. Visit the Required Documents module → ‘Property & Land Documents’ to confirm you have your 7-12 land extract ready before applying.",
-  },
-  {
-    match: /emergency|phone|helpline|number/i,
-    reply:
-      "For life-threatening emergencies, dial 112 first. For category-specific help (cyber crime 1930, fire 101, women 1091, etc.), open the Emergency Phones module from the sidebar — all numbers are verified against india.gov.in.",
-  },
-  {
-    match: /job|recruit|sarkari/i,
-    reply:
-      "The Job Notifications module currently lists 5 active openings including SSC CGL 2026 (10 days left), IBPS PO (17 days), and Indian Army TES-52 (4 days — urgent). Open the module from the sidebar to see deadlines and apply.",
-  },
-  {
-    match: /document|paper|certificate/i,
-    reply:
-      "Your Required Documents Vault shows 9 of 16 documents collected (56% complete). The most urgent missing items are: Income Certificate (≤ 1 year old), Land Records / 7-12 extract, and Affidavit — No Pucca House. Open the module to check them off as you collect them.",
-  },
-];
-
-const DEFAULT_REPLY =
-  "I'm CIVIX Assistant, your AI guide for civic services. I can help you report issues, find welfare schemes, track job deadlines, gather required documents, and locate emergency numbers. Try one of the quick prompts below, or ask me anything about CIVIX.";
 
 export function AiChatbot() {
   const [open, setOpen] = useState(false);
@@ -90,20 +55,9 @@ export function AiChatbot() {
     }
   }, [messages, thinking, open]);
 
-  // Reset unread when opened
-  useEffect(() => {
-    if (open) setUnread(0);
-  }, [open]);
-
-  const getReply = useCallback((text: string): string => {
-    for (const r of AI_REPLIES) {
-      if (r.match.test(text)) return r.reply;
-    }
-    return DEFAULT_REPLY;
-  }, []);
 
   const send = useCallback(
-    (text: string) => {
+    async (text: string) => {
       const trimmed = text.trim();
       if (!trimmed) return;
 
@@ -112,15 +66,27 @@ export function AiChatbot() {
       setInput("");
       setThinking(true);
 
-      setTimeout(() => {
-        const reply = getReply(trimmed);
+      try {
+        const response = await api.post("/chat", { message: trimmed });
+        const reply = response.data.reply;
         const aiMsg: Message = { id: `a-${Date.now()}`, role: "assistant", content: reply, ts: Date.now() };
         setMessages((m) => [...m, aiMsg]);
+      } catch (error: any) {
+        console.error("Chatbot API error:", error);
+        toast.error("Failed to connect to CIVIX AI Assistant. Please try again.");
+        const errorMsg: Message = {
+          id: `a-err-${Date.now()}`,
+          role: "assistant",
+          content: "Sorry, I am unable to connect to the CIVIX service at the moment. Please try again later.",
+          ts: Date.now(),
+        };
+        setMessages((m) => [...m, errorMsg]);
+      } finally {
         setThinking(false);
         if (!open) setUnread((u) => u + 1);
-      }, 850 + Math.random() * 600);
+      }
     },
-    [getReply, open]
+    [open]
   );
 
   const toggleVoice = useCallback(() => {
@@ -145,7 +111,13 @@ export function AiChatbot() {
     <>
       {/* Floating button */}
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          setOpen((o) => {
+            const next = !o;
+            if (next) setUnread(0);
+            return next;
+          });
+        }}
         aria-label="Open CIVIX AI Assistant"
         className="fixed bottom-6 right-6 z-50 group"
       >

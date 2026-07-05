@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Info,
 } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface DocCategory {
   id: string;
@@ -96,13 +97,14 @@ const CATEGORIES: DocCategory[] = [
 ];
 
 export function RequiredDocumentsView() {
+  const { t } = useLanguage();
   return (
     <div className="civix-fade-up space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="text-2xl font-bold text-[#0F4C81] tracking-tight">Required Documents</h1>
+        <h1 className="text-2xl font-bold text-[#0F4C81] tracking-tight">{t("view_title_required_documents")}</h1>
         <p className="text-sm text-[#2C3E50]/70 mt-1">
-          Essential documents for civic services — organized by category for easy reference.
+          {t("Essential documents for civic services — organized by category for easy reference.")}
         </p>
       </div>
 
@@ -110,9 +112,7 @@ export function RequiredDocumentsView() {
       <div className="flex items-start gap-2.5 rounded-lg bg-[#4F9DDE]/8 ring-1 ring-[#4F9DDE]/20 p-3.5">
         <Info className="h-4 w-4 text-[#0F4C81] shrink-0 mt-0.5" />
         <p className="text-xs text-[#2C3E50]/75 leading-relaxed">
-          These are the documents most commonly required across government schemes and public-sector
-          applications. Keep scanned PDF / JPG copies (under 5 MB each) ready before applying.
-          Requirements may vary by scheme — always verify on the official portal.
+          {t("These are the documents most commonly required across government schemes and public-sector applications. Keep scanned PDF / JPG copies (under 5 MB each) ready before applying. Requirements may vary by scheme — always verify on the official portal.")}
         </p>
       </div>
 
@@ -129,8 +129,8 @@ export function RequiredDocumentsView() {
                 <cat.icon className="h-5 w-5" />
               </div>
               <div>
-                <h3 className="font-semibold text-[#0F4C81] leading-tight">{cat.title}</h3>
-                <p className="text-[11px] text-[#2C3E50]/55 mt-0.5">{cat.documents.length} documents</p>
+                <h3 className="font-semibold text-[#0F4C81] leading-tight">{t(cat.title)}</h3>
+                <p className="text-[11px] text-[#2C3E50]/55 mt-0.5">{cat.documents.length} {t("documents")}</p>
               </div>
             </div>
 
@@ -139,7 +139,7 @@ export function RequiredDocumentsView() {
               {cat.documents.map((doc) => (
                 <li key={doc} className="flex items-start gap-2.5 text-sm">
                   <CheckCircle2 className="h-4 w-4 text-[#2E8B57] shrink-0 mt-0.5" fill="#2E8B57" fillOpacity={0.15} />
-                  <span className="text-[#2C3E50]/85 leading-snug">{doc}</span>
+                  <span className="text-[#2C3E50]/85 leading-snug">{t(doc)}</span>
                 </li>
               ))}
             </ul>
@@ -147,10 +147,10 @@ export function RequiredDocumentsView() {
             {/* Footer */}
             <div className="mt-4 pt-3 border-t border-[#E1E7EF] flex items-center justify-between">
               <Badge className="bg-[#0F4C81]/8 text-[#0F4C81] border-0 hover:bg-[#0F4C81]/8 text-[10px] font-medium">
-                Reference List
+                {t("Reference List")}
               </Badge>
               <button className="text-xs font-medium text-[#0F4C81] hover:text-[#0d4273] hover:underline">
-                Download PDF
+                {t("Download PDF")}
               </button>
             </div>
           </Card>
@@ -161,9 +161,7 @@ export function RequiredDocumentsView() {
       <div className="rounded-lg bg-[#F5F7FA] ring-1 ring-[#E1E7EF] p-4 flex items-start gap-2.5">
         <ShieldCheck className="h-4 w-4 text-[#2E8B57] shrink-0 mt-0.5" />
         <p className="text-xs text-[#2C3E50]/65 leading-relaxed">
-          Document list verified against the Common Application Portal directory (Q2 2026).
-          For state-specific schemes, additional documents like domicile certificates or
-          local-registry extracts may be required.
+          {t("Document list verified against the Common Application Portal directory (Q2 2026). For state-specific schemes, additional documents like domicile certificates or local-registry extracts may be required.")}
         </p>
       </div>
     </div>

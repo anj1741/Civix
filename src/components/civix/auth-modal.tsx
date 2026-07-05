@@ -1,12 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HighlightButton } from "@/components/ui/highlight-button";
 import { Mail, Lock, User, Phone, ShieldCheck, Eye, EyeOff } from "lucide-react";
+import { toast } from "sonner";
+import { loginUser, registerUser, verifyOtpCode, resendOtpCode } from "@/lib/authService";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
 interface AuthModalProps {
   open: boolean;
@@ -20,33 +23,155 @@ export function AuthModal({ open, defaultTab = "login", onOpenChange, onAuthenti
   const [showPassword, setShowPassword] = useState(false);
 
   // Login form state
-  const [loginEmail, setLoginEmail] = useState("aarav.sharma@example.in");
-  const [loginPassword, setLoginPassword] = useState("••••••••");
+  const [loginEmail, setLoginEmail] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
 
   // Registration form state
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [regPassword, setRegPassword] = useState("");
+  const [regConfirmPassword, setRegConfirmPassword] = useState("");
 
-  function handleLogin(e: React.FormEvent) {
+  // Core auth states
+  const [loading, setLoading] = useState(false);
+  const [showOtpScreen, setShowOtpScreen] = useState(false);
+  const [otp, setOtp] = useState("");
+  const [resendCountdown, setResendCountdown] = useState(0);
+
+  // Reset states when modal is opened/closed
+  useEffect(() => {
+    if (!open) {
+      setShowOtpScreen(false);
+      setOtp("");
+      setRegPassword("");
+      setRegConfirmPassword("");
+    }
+  }, [open]);
+
+  // Handle Resend Countdown timer
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (resendCountdown > 0) {
+      timer = setInterval(() => {
+        setResendCountdown((c) => c - 1);
+      }, 1000);
+    }
+    return () => {
+      if (timer) clearInterval(timer);
+    };
+  }, [resendCountdown]);
+
+  async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
-    onAuthenticated({
-      firstName: "Aarav",
-      lastName: "Sharma",
-      email: loginEmail,
-    });
-    onOpenChange(false);
+    setLoading(true);
+    try {
+      const response = await loginUser({ email: loginEmail, password: loginPassword });
+      toast.success(response.message || "Logged in successfully!");
+      
+      // Save details to localStorage
+      localStorage.setItem("token", response.token);
+      localStorage.setItem("user", JSON.stringify(response.user));
+      
+      const fullName = response.user.fullName;
+      const spaceIndex = fullName.indexOf(" ");
+      let fName = fullName;
+      let lName = "";
+      if (spaceIndex !== -1) {
+        fName = fullName.substring(0, spaceIndex);
+        lName = fullName.substring(spaceIndex + 1);
+      }
+
+      onAuthenticated({
+        firstName: fName,
+        lastName: lName,
+        email: response.user.email,
+      });
+      onOpenChange(false);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.response?.data?.error || "Login failed. Please check your credentials.");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  function handleRegister(e: React.FormEvent) {
+  async function handleRegister(e: React.FormEvent) {
     e.preventDefault();
-    onAuthenticated({
-      firstName: firstName || "New",
-      lastName: lastName || "Citizen",
-      email: regEmail || "citizen@example.in",
-    });
-    onOpenChange(false);
+    
+    if (regPassword !== regConfirmPassword) {
+      toast.error("Passwords do not match.");
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      const fullName = `${firstName} ${lastName}`.trim();
+      const response = await registerUser({
+        fullName,
+        email: regEmail,
+        password: regPassword,
+        confirmPassword: regConfirmPassword,
+      });
+      toast.success(response.message || "OTP code sent to your email!");
+      setShowOtpScreen(true);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.response?.data?.error || "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResendOtp() {
+    setLoading(true);
+    try {
+      const response = await resendOtpCode(regEmail);
+      toast.success(response.message || "Verification code resent successfully!");
+      setResendCountdown(30); // 30s rate-limit
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.response?.data?.error || "Failed to resend verification code.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (otp.length !== 6) {
+      toast.error("Please enter the 6-digit verification code.");
+      return;
+    }
+    
+    setLoading(true);
+    try {
+      const fullName = `${firstName} ${lastName}`.trim();
+      const response = await verifyOtpCode({
+        email: regEmail,
+        otp,
+        fullName,
+        password: regPassword,
+      });
+      toast.success(response.message || "Email verified & account created!");
+      
+      // Save details to localStorage for persistence
+      localStorage.setItem("token", response.token);
+      localStorage.setItem("user", JSON.stringify(response.user));
+
+      onAuthenticated({
+        firstName,
+        lastName,
+        email: response.user.email,
+      });
+      onOpenChange(false);
+    } catch (err: any) {
+      console.error(err);
+      toast.error(err.response?.data?.error || "Verification failed. Check your OTP.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -135,11 +260,12 @@ export function AuthModal({ open, defaultTab = "login", onOpenChange, onAuthenti
 
               <HighlightButton
                 type="submit"
+                disabled={loading}
                 highlightColor="rgba(79, 157, 222, 0.45)"
                 borderColor="rgba(79, 157, 222, 0.85)"
-                className="w-full bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-11 shadow-sm" style={{ fontFamily: "var(--font-heading), sans-serif" }}
+                className="w-full bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-11 shadow-sm disabled:opacity-50" style={{ fontFamily: "var(--font-heading), sans-serif" }}
               >
-                Sign in to CIVIX
+                {loading ? "Signing in..." : "Sign in to CIVIX"}
               </HighlightButton>
 
               <p className="text-center text-xs text-[#2C3E50]/60 pt-1" style={{ fontFamily: "var(--font-body), sans-serif" }}>
@@ -150,88 +276,188 @@ export function AuthModal({ open, defaultTab = "login", onOpenChange, onAuthenti
 
           {/* REGISTER */}
           <TabsContent value="register" className="px-6 pt-5 pb-6 mt-0">
-            <form onSubmit={handleRegister} className="space-y-3.5">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="first-name" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
-                    First Name
-                  </Label>
-                  <div className="relative">
-                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4F9DDE]" />
+            {showOtpScreen ? (
+              <form onSubmit={handleVerifyOtp} className="space-y-4">
+                <div className="text-center space-y-1">
+                  <h3 className="text-sm font-semibold text-[#0F4C81]" style={{ fontFamily: "var(--font-heading), sans-serif" }}>
+                    Email Verification Required
+                  </h3>
+                  <p className="text-xs text-[#2C3E50]/75 font-medium" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                    We sent a 6-digit verification code to
+                    <br />
+                    <span className="font-semibold text-[#0F4C81]">{regEmail}</span>
+                  </p>
+                </div>
+
+                <div className="flex justify-center py-2">
+                  <InputOTP
+                    maxLength={6}
+                    value={otp}
+                    onChange={(val) => setOtp(val)}
+                  >
+                    <InputOTPGroup>
+                      <InputOTPSlot index={0} />
+                      <InputOTPSlot index={1} />
+                      <InputOTPSlot index={2} />
+                      <InputOTPSlot index={3} />
+                      <InputOTPSlot index={4} />
+                      <InputOTPSlot index={5} />
+                    </InputOTPGroup>
+                  </InputOTP>
+                </div>
+
+                <HighlightButton
+                  type="submit"
+                  disabled={loading || otp.length !== 6}
+                  highlightColor="rgba(79, 157, 222, 0.45)"
+                  borderColor="rgba(79, 157, 222, 0.85)"
+                  className="w-full bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-11 shadow-sm disabled:opacity-50"
+                  style={{ fontFamily: "var(--font-heading), sans-serif" }}
+                >
+                  {loading ? "Verifying..." : "Verify & Create Account"}
+                </HighlightButton>
+
+                <div className="flex items-center justify-between text-xs pt-1 px-1">
+                  <button
+                    type="button"
+                    onClick={() => setShowOtpScreen(false)}
+                    className="font-medium text-[#2C3E50]/60 hover:text-[#0F4C81] hover:underline cursor-pointer animate-pulse"
+                    style={{ fontFamily: "var(--font-body), sans-serif" }}
+                  >
+                    Back to edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading || resendCountdown > 0}
+                    onClick={handleResendOtp}
+                    className="font-medium text-[#4F9DDE] hover:text-[#0F4C81] disabled:opacity-55 hover:underline cursor-pointer"
+                    style={{ fontFamily: "var(--font-body), sans-serif" }}
+                  >
+                    {resendCountdown > 0 ? `Resend Code (${resendCountdown}s)` : "Resend Code"}
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} className="space-y-3.5">
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="first-name" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                      First Name
+                    </Label>
+                    <div className="relative">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4F9DDE]" />
+                      <Input
+                        id="first-name"
+                        value={firstName}
+                        onChange={(e) => setFirstName(e.target.value)}
+                        className="pl-9 bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
+                        placeholder="Aarav"
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="last-name" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                      Last Name
+                    </Label>
                     <Input
-                      id="first-name"
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      className="pl-9 bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
-                      placeholder="Aarav"
+                      id="last-name"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      className="bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
+                      placeholder="Sharma"
                       required
                     />
                   </div>
                 </div>
+
                 <div className="space-y-1.5">
-                  <Label htmlFor="last-name" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
-                    Last Name
+                  <Label htmlFor="reg-email" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                    Email
                   </Label>
-                  <Input
-                    id="last-name"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className="bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
-                    placeholder="Sharma"
-                    required
-                  />
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4F9DDE]" />
+                    <Input
+                      id="reg-email"
+                      type="email"
+                      value={regEmail}
+                      onChange={(e) => setRegEmail(e.target.value)}
+                      className="pl-9 bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
+                      placeholder="you@example.in"
+                      required
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="reg-email" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
-                  Email
-                </Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4F9DDE]" />
-                  <Input
-                    id="reg-email"
-                    type="email"
-                    value={regEmail}
-                    onChange={(e) => setRegEmail(e.target.value)}
-                    className="pl-9 bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
-                    placeholder="you@example.in"
-                    required
-                  />
+                <div className="space-y-1.5">
+                  <Label htmlFor="phone" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                    Phone Number
+                  </Label>
+                  <div className="relative">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4F9DDE]" />
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="pl-9 bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
+                      placeholder="+91 98765 43210"
+                      required
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="phone" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
-                  Phone Number
-                </Label>
-                <div className="relative">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4F9DDE]" />
-                  <Input
-                    id="phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="pl-9 bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
-                    placeholder="+91 98765 43210"
-                    required
-                  />
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-password" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                    Password
+                  </Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4F9DDE]" />
+                    <Input
+                      id="reg-password"
+                      type={showPassword ? "text" : "password"}
+                      value={regPassword}
+                      onChange={(e) => setRegPassword(e.target.value)}
+                      className="pl-9 pr-10 bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
+                      placeholder="••••••••"
+                      required
+                    />
+                  </div>
                 </div>
-              </div>
 
-              <HighlightButton
-                type="submit"
-                highlightColor="rgba(79, 157, 222, 0.45)"
-                borderColor="rgba(79, 157, 222, 0.85)"
-                className="w-full bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-11 shadow-sm mt-1" style={{ fontFamily: "var(--font-heading), sans-serif" }}
-              >
-                Create my CIVIX account
-              </HighlightButton>
+                <div className="space-y-1.5">
+                  <Label htmlFor="reg-confirm-password" className="text-[13px] font-medium text-[#2C3E50]" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                    Confirm Password
+                  </Label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4F9DDE]" />
+                    <Input
+                      id="reg-confirm-password"
+                      type={showPassword ? "text" : "password"}
+                      value={regConfirmPassword}
+                      onChange={(e) => setRegConfirmPassword(e.target.value)}
+                      className="pl-9 pr-10 bg-[#F5F7FA] border-[#E1E7EF] focus-visible:border-[#4F9DDE] focus-visible:ring-[#4F9DDE]/20"
+                      placeholder="••••••••"
+                      required
+                    />
+                  </div>
+                </div>
 
-              <p className="text-center text-xs text-[#2C3E50]/60" style={{ fontFamily: "var(--font-body), sans-serif" }}>
-                A one-time OTP will be sent to verify your phone number.
-              </p>
-            </form>
+                <HighlightButton
+                  type="submit"
+                  disabled={loading}
+                  highlightColor="rgba(79, 157, 222, 0.45)"
+                  borderColor="rgba(79, 157, 222, 0.85)"
+                  className="w-full bg-[#0F4C81] hover:bg-[#0d4273] text-white font-semibold h-11 shadow-sm mt-1 disabled:opacity-50" style={{ fontFamily: "var(--font-heading), sans-serif" }}
+                >
+                  {loading ? "Creating account..." : "Create my CIVIX account"}
+                </HighlightButton>
+
+                <p className="text-center text-xs text-[#2C3E50]/60" style={{ fontFamily: "var(--font-body), sans-serif" }}>
+                  A one-time OTP will be sent to verify your email address.
+                </p>
+              </form>
+            )}
           </TabsContent>
         </Tabs>
       </DialogContent>

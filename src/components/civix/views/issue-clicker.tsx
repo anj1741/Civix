@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface UploadedImage {
   name: string;
@@ -54,6 +55,7 @@ const SAMPLE_RESULT: AnalysisResult = {
 };
 
 export function IssueClickerView() {
+  const { t } = useLanguage();
   const [image, setImage] = useState<UploadedImage | null>(null);
   const [stage, setStage] = useState<AnalysisStage>("idle");
   const [progress, setProgress] = useState(0);
@@ -86,6 +88,28 @@ export function IssueClickerView() {
           toast.success("AI analysis complete — ticket routed successfully!", {
             description: `Tracking ID: ${SAMPLE_RESULT.trackingId}`,
           });
+
+          // Register ticket in local complaints history database
+          if (typeof window !== "undefined") {
+            try {
+              const stored = localStorage.getItem("civix_complaints");
+              const list = stored ? JSON.parse(stored) : [];
+              if (!list.some((c: any) => c.trackingId === SAMPLE_RESULT.trackingId)) {
+                list.push({
+                  trackingId: SAMPLE_RESULT.trackingId,
+                  category: SAMPLE_RESULT.category + " / Road",
+                  status: "Under Investigation",
+                  department: SAMPLE_RESULT.department,
+                  address: SAMPLE_RESULT.address,
+                  createdAt: new Date().toISOString(),
+                });
+                localStorage.setItem("civix_complaints", JSON.stringify(list));
+              }
+            } catch (e) {
+              console.error("Error saving complaint", e);
+            }
+          }
+
           return 100;
         }
         return p + 4;
@@ -158,14 +182,13 @@ export function IssueClickerView() {
       {/* Heading */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F4C81] tracking-tight">Issue Clicker</h1>
+          <h1 className="text-2xl font-bold text-[#0F4C81] tracking-tight">{t("Issue Clicker")}</h1>
           <p className="text-sm text-[#2C3E50]/70 mt-1">
-            Snap or upload a photo of the civic issue. Our AI will categorize it, route it to
-            the right department, and generate a tracking ID — automatically.
+            {t("Snap or upload a photo of the civic issue. Our AI will categorize it, route it to the right department, and generate a tracking ID — automatically.")}
           </p>
         </div>
         <Badge className="bg-[#4F9DDE]/10 text-[#0F4C81] border-[#4F9DDE]/25 hover:bg-[#4F9DDE]/15 self-start">
-          <Sparkles className="h-3 w-3 mr-1" /> AI-Powered Routing
+          <Sparkles className="h-3 w-3 mr-1" /> {t("AI-Powered Routing")}
         </Badge>
       </div>
 
@@ -175,14 +198,14 @@ export function IssueClickerView() {
           <div className="bg-[#0F4C81] px-5 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2 text-white">
               <Camera className="h-4 w-4 text-[#4F9DDE]" />
-              <span className="text-sm font-semibold">Upload Image of Civic Issue</span>
+              <span className="text-sm font-semibold">{t("Upload Image of Civic Issue")}</span>
             </div>
             {image && (
               <button
                 onClick={reset}
                 className="text-white/70 hover:text-white text-xs font-medium flex items-center gap-1"
               >
-                <X className="h-3 w-3" /> Clear
+                <X className="h-3 w-3" /> {t("Clear")}
               </button>
             )}
           </div>
@@ -217,11 +240,11 @@ export function IssueClickerView() {
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#0F4C81] text-white shadow-lg shadow-[#0F4C81]/20">
                   <UploadCloud className="h-7 w-7" />
                 </div>
-                <h3 className="mt-4 text-base font-semibold text-[#2C3E50]">
-                  Drag &amp; drop your photo here
+                 <h3 className="mt-4 text-base font-semibold text-[#2C3E50]">
+                  {t("Drag & drop your photo here")}
                 </h3>
                 <p className="mt-1 text-sm text-[#2C3E50]/60">
-                  or click to browse · JPG, PNG, HEIC · up to 10 MB
+                  {t("or click to browse · JPG, PNG, HEIC · up to 10 MB")}
                 </p>
                 <HighlightButton
                   type="button"
@@ -233,7 +256,7 @@ export function IssueClickerView() {
                     inputRef.current?.click();
                   }}
                 >
-                  <Camera className="h-4 w-4 mr-1.5" /> Choose Photo
+                  <Camera className="h-4 w-4 mr-1.5" /> {t("Choose Photo")}
                 </HighlightButton>
 
                 <div className="mt-5 flex items-center justify-center gap-2">
@@ -244,7 +267,7 @@ export function IssueClickerView() {
                     }}
                     className="text-xs font-medium text-[#4F9DDE] hover:text-[#0F4C81] hover:underline"
                   >
-                    Or try with a sample photo
+                    {t("Or try with a sample photo")}
                   </button>
                 </div>
               </div>
@@ -267,7 +290,7 @@ export function IssueClickerView() {
                 {stage === "uploading" && (
                   <div className="flex items-center gap-2 text-sm text-[#2C3E50]/70">
                     <Loader2 className="h-4 w-4 animate-spin text-[#4F9DDE]" />
-                    Uploading image…
+                    {t("Uploading image…")}
                   </div>
                 )}
 
@@ -275,15 +298,15 @@ export function IssueClickerView() {
                   <div className="rounded-lg bg-[#F5F7FA] ring-1 ring-[#E1E7EF] p-4 space-y-2.5">
                     <div className="flex items-center justify-between text-sm">
                       <span className="flex items-center gap-1.5 font-semibold text-[#0F4C81]">
-                        <Sparkles className="h-3.5 w-3.5" /> AI analysis in progress
+                        <Sparkles className="h-3.5 w-3.5" /> {t("AI analysis in progress")}
                       </span>
                       <span className="font-mono text-xs text-[#2C3E50]/60">{progress}%</span>
                     </div>
                     <Progress value={progress} className="h-1.5 bg-[#E1E7EF] [&>div]:bg-[#4F9DDE]" />
                     <div className="grid grid-cols-3 gap-2 text-[11px] text-[#2C3E50]/60">
-                      <span className={progress >= 25 ? "text-[#0F4C81] font-semibold" : ""}>1. Detecting object</span>
-                      <span className={progress >= 60 ? "text-[#0F4C81] font-semibold" : ""}>2. Classifying issue</span>
-                      <span className={progress >= 90 ? "text-[#0F4C81] font-semibold" : ""}>3. Routing ticket</span>
+                      <span className={progress >= 25 ? "text-[#0F4C81] font-semibold" : ""}>{t("1. Detecting object")}</span>
+                      <span className={progress >= 60 ? "text-[#0F4C81] font-semibold" : ""}>{t("2. Classifying issue")}</span>
+                      <span className={progress >= 90 ? "text-[#0F4C81] font-semibold" : ""}>{t("3. Route ticket")}</span>
                     </div>
                   </div>
                 )}
@@ -291,7 +314,7 @@ export function IssueClickerView() {
                 {stage === "complete" && result && (
                   <div className="flex items-center gap-2 rounded-lg bg-[#2E8B57]/10 ring-1 ring-[#2E8B57]/25 px-3.5 py-2.5 text-sm">
                     <CheckCircle2 className="h-4 w-4 text-[#2E8B57]" />
-                    <span className="font-semibold text-[#2C3E50]">Ticket routed successfully.</span>
+                    <span className="font-semibold text-[#2C3E50]">{t("Ticket routed successfully.")}</span>
                     <span className="text-[#2C3E50]/60 ml-auto font-mono text-xs">{result.trackingId}</span>
                   </div>
                 )}
@@ -305,11 +328,11 @@ export function IssueClickerView() {
           <div className="bg-[#2C3E50] px-5 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2 text-white">
               <Sparkles className="h-4 w-4 text-[#4F9DDE]" />
-              <span className="text-sm font-semibold">AI Autofill Form</span>
+              <span className="text-sm font-semibold">{t("AI Autofill Form")}</span>
             </div>
             {result && (
               <Badge className="bg-[#2E8B57]/20 text-[#7FD4A3] border-[#2E8B57]/30 hover:bg-[#2E8B57]/20">
-                <CheckCircle2 className="h-3 w-3 mr-1" /> Complete
+                <CheckCircle2 className="h-3 w-3 mr-1" /> {t("Complete")}
               </Badge>
             )}
           </div>
@@ -321,7 +344,7 @@ export function IssueClickerView() {
                   <Sparkles className="h-5 w-5 text-[#4F9DDE]" />
                 </div>
                 <p className="mt-3 text-sm text-[#2C3E50]/60 max-w-[220px]">
-                  Upload an image to see the AI auto-fill this form with category, department, and location.
+                  {t("Upload an image to see the AI auto-fill this form with category, department, and location.")}
                 </p>
               </div>
             )}
@@ -345,7 +368,7 @@ export function IssueClickerView() {
                   icon={Tag}
                   value={
                     <span className="inline-flex items-center gap-1.5 rounded-md bg-[#4F9DDE]/12 px-2 py-0.5 text-sm font-semibold text-[#0F4C81]">
-                      {result.category}
+                      {t(result.category)}
                       <Badge className="ml-1 bg-[#2E8B57]/15 text-[#2E8B57] border-0 hover:bg-[#2E8B57]/15 text-[10px] px-1.5 py-0">
                         {result.confidence}%
                       </Badge>
@@ -357,7 +380,7 @@ export function IssueClickerView() {
                 <Field
                   label="Routed To"
                   icon={Building2}
-                  value={<span className="text-sm font-semibold text-[#2C3E50]">{result.department}</span>}
+                  value={<span className="text-sm font-semibold text-[#2C3E50]">{t(result.department)}</span>}
                 />
 
                 {/* Priority */}
@@ -366,7 +389,7 @@ export function IssueClickerView() {
                   icon={AlertCircle}
                   value={
                     <Badge className="bg-[#F59E0B]/15 text-[#B45309] border-[#F59E0B]/30 hover:bg-[#F59E0B]/15">
-                      {result.priority}
+                      {t(result.priority)}
                     </Badge>
                   }
                 />
@@ -374,7 +397,7 @@ export function IssueClickerView() {
                 {/* Geographic coordinates */}
                 <div>
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#2C3E50]/55 mb-1.5">
-                    <MapPin className="h-3 w-3 text-[#4F9DDE]" /> Geographic Map Location
+                    <MapPin className="h-3 w-3 text-[#4F9DDE]" /> {t("Geographic Map Location")}
                   </div>
                   <div className="rounded-lg overflow-hidden ring-1 ring-[#E1E7EF]">
                     {/* Stylized mini-map */}
@@ -407,7 +430,7 @@ export function IssueClickerView() {
                 {/* Tracking ID */}
                 <div className="rounded-lg bg-[#0F4C81]/5 ring-1 ring-[#0F4C81]/15 p-3">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-[#0F4C81]/70 mb-1">
-                    Tracking ID
+                    {t("Tracking ID")}
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-base font-bold text-[#0F4C81]">{result.trackingId}</span>
@@ -424,7 +447,7 @@ export function IssueClickerView() {
 
                 <div className="flex items-start gap-2 text-[11px] text-[#2C3E50]/55 pt-1">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#2E8B57] shrink-0 mt-0.5" />
-                  <span>End-to-end encrypted. You will receive SMS & email updates as the department processes this ticket.</span>
+                  <span>{t("End-to-end encrypted. You will receive SMS & email updates as the department processes this ticket.")}</span>
                 </div>
               </div>
             )}
@@ -444,10 +467,11 @@ function Field({
   icon: typeof Tag;
   value: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <div>
       <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#2C3E50]/55 mb-1.5">
-        <Icon className="h-3 w-3 text-[#4F9DDE]" /> {label}
+        <Icon className="h-3 w-3 text-[#4F9DDE]" /> {t(label as any)}
       </div>
       <div className="rounded-md bg-[#F5F7FA] ring-1 ring-[#E1E7EF] px-3 py-2">{value}</div>
     </div>

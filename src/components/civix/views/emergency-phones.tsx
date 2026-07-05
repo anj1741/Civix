@@ -10,11 +10,15 @@ import {
   Car,
   Phone,
   ShieldAlert,
+  Monitor,
+  ExternalLink,
 } from "lucide-react";
+import { useLanguage } from "@/lib/LanguageContext";
 
 interface Contact {
   agency: string;
-  number: string;
+  number?: string;
+  website?: string;
 }
 
 interface PhoneCategory {
@@ -145,23 +149,40 @@ const CATEGORIES: PhoneCategory[] = [
       { agency: "Railway Enquiry", number: "139" },
     ],
   },
+  {
+    id: "cyber-crime",
+    title: "Cyber Crime & Online Safety",
+    icon: Monitor,
+    headerBg: "bg-[#6366F1]",
+    headerText: "text-white",
+    dotColor: "bg-white",
+    dialBg: "bg-[#6366F1]/12",
+    dialText: "text-[#4338CA]",
+    dialRing: "ring-[#6366F1]/25",
+    iconBg: "bg-white/15",
+    contacts: [
+      { agency: "National Cyber Crime Helpline", number: "1930", website: "https://cybercrime.gov.in" },
+      { agency: "National Cyber Crime Reporting Portal", website: "https://cybercrime.gov.in" },
+    ],
+  },
 ];
 
 export function EmergencyPhonesView() {
+  const { t } = useLanguage();
   return (
     <div className="civix-fade-up space-y-6">
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F4C81] tracking-tight">Emergency Numbers</h1>
+          <h1 className="text-2xl font-bold text-[#0F4C81] tracking-tight">{t("view_title_emergency_phones")}</h1>
           <p className="text-sm text-[#2C3E50]/70 mt-1">
-            Quick-dial emergency contacts by department. Tap any number to call directly.
+            {t("Quick-dial emergency contacts by department. Tap any number to call directly.")}
           </p>
         </div>
         <div className="inline-flex items-center gap-2 rounded-lg bg-[#EF4444]/10 ring-1 ring-[#EF4444]/25 px-3 py-2 self-start">
           <ShieldAlert className="h-4 w-4 text-[#EF4444]" />
           <span className="text-xs font-semibold text-[#EF4444]">
-            Life-threatening emergency? Dial 112 first
+            {t("Life-threatening emergency? Dial 112 first")}
           </span>
         </div>
       </div>
@@ -178,7 +199,7 @@ export function EmergencyPhonesView() {
               <div className={`flex h-8 w-8 items-center justify-center rounded-md ${cat.iconBg}`}>
                 <cat.icon className="h-4 w-4" />
               </div>
-              <h3 className="text-sm font-semibold leading-tight flex-1">{cat.title}</h3>
+              <h3 className="text-sm font-semibold leading-tight flex-1">{t(cat.title)}</h3>
               <span className={`h-2 w-2 rounded-full ${cat.dotColor} opacity-80`} />
             </div>
 
@@ -191,16 +212,31 @@ export function EmergencyPhonesView() {
                 >
                   {/* Sub-agency name — left-aligned */}
                   <span className="flex-1 text-xs text-[#2C3E50]/75 leading-snug">
-                    {c.agency}
+                    {t(c.agency)}
                   </span>
-                  {/* Quick-dial button — soft-tinted, with phone icon + number, right-aligned */}
-                  <a
-                    href={`tel:${c.number.replace(/\D/g, "")}`}
-                    className={`inline-flex items-center gap-1.5 rounded-md ${cat.dialBg} ${cat.dialText} ring-1 ${cat.dialRing} px-2.5 py-1.5 text-xs font-bold font-mono hover:scale-105 transition-transform shrink-0`}
-                  >
-                    <Phone className="h-3 w-3" />
-                    {c.number}
-                  </a>
+                  {/* Action buttons — right-aligned */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {c.number && (
+                      <a
+                        href={`tel:${c.number.replace(/\D/g, "")}`}
+                        className={`inline-flex items-center gap-1.5 rounded-md ${cat.dialBg} ${cat.dialText} ring-1 ${cat.dialRing} px-2.5 py-1.5 text-xs font-bold font-mono hover:scale-105 transition-transform`}
+                      >
+                        <Phone className="h-3 w-3" />
+                        {c.number}
+                      </a>
+                    )}
+                    {c.website && (
+                      <a
+                        href={c.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-flex items-center gap-1.5 rounded-md ${cat.dialBg} ${cat.dialText} ring-1 ${cat.dialRing} px-2.5 py-1.5 text-xs font-bold hover:scale-105 transition-transform`}
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        {t("Visit Website")}
+                      </a>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
@@ -212,8 +248,7 @@ export function EmergencyPhonesView() {
       <div className="rounded-lg bg-[#0F4C81]/5 ring-1 ring-[#0F4C81]/15 p-3.5 flex items-start gap-2.5">
         <Shield className="h-4 w-4 text-[#0F4C81] shrink-0 mt-0.5" />
         <p className="text-xs text-[#2C3E50]/70 leading-relaxed">
-          Numbers verified against <span className="font-semibold">india.gov.in</span> directory as of Q2 2026.
-          For state-specific helplines, switch the location selector at the top right of the dashboard.
+          {t("Numbers verified against india.gov.in directory as of Q2 2026. For state-specific helplines, switch the location selector at the top right of the dashboard.")}
         </p>
       </div>
     </div>
